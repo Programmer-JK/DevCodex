@@ -1,18 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
+import catalog from '../../src/generated/catalog.json' with { type: 'json' };
 
 const reader = (page: Page) => page.frameLocator('iframe.reader-frame');
 const card = (page: Page, title: string) => page.getByTestId('book-card').filter({ hasText: title });
 
 test('E2E-01 서가에 책 목록 표시', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('book-card')).toHaveCount(3);
+  await expect(page.getByTestId('book-card')).toHaveCount(catalog.books.length);
   await expect(page.getByText('기능 검증용 SAMPLE 문서')).toBeVisible();
 });
 
 test('E2E-02/03 리더: 상대 자산 로딩 + 원본 버튼 4종 동작', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await card(page, '프론트엔드').getByRole('link').click();
+  await card(page, '[SAMPLE] 프론트엔드').getByRole('link').click();
   const f = reader(page);
   await expect(f.locator('h1')).toContainText('프론트엔드 핸드북');
   await expect(f.locator('.banner')).toHaveCSS('background-color', 'rgb(255, 243, 205)'); // style.css
@@ -44,6 +45,24 @@ test('E2E-03b 인라인 스크립트 단일 파일 책의 버튼', async ({ page
   expect(await f.locator('img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
+test('실제 문서: tanine-interview-v4 원본 버튼·검색·체크 저장', async ({ page }) => {
+  test.skip(!catalog.books.some((b) => b.id === 'tanine-interview-v4'), 'incoming/tanine_interview_v4.html 없음');
+  await page.goto('/#/book/tanine-interview-v4');
+  const f = reader(page);
+  await f.getByRole('button', { name: '모두 열기' }).click();
+  expect(await f.locator('details').evaluateAll((ds) => ds.every((d) => (d as HTMLDetailsElement).open))).toBe(true);
+  await f.getByRole('button', { name: '모두 닫기' }).click();
+  expect(await f.locator('details[open]').count()).toBe(0);
+  await f.locator('#search').fill('useMemo');
+  await expect(f.locator('#visible')).not.toHaveText('0개 표시');
+  await f.locator('#search').fill('');
+  await f.locator('details').first().locator('summary').click(); // checkbox lives inside the first card
+  await f.locator('[data-check]').first().check();
+  await expect(f.locator('#progress')).toHaveText(/복습 완료 1 \//);
+  await page.reload(); // the book's own localStorage persistence works inside the iframe
+  await expect(reader(page).locator('#progress')).toHaveText(/복습 완료 1 \//);
+});
+
 test('E2E-04 통합 검색 → 해당 섹션으로 이동', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('족보집 통합 검색').fill('JWT');
@@ -52,7 +71,7 @@ test('E2E-04 통합 검색 → 해당 섹션으로 이동', async ({ page }) => 
   await page.getByLabel('족보집 통합 검색').fill('없는검색어zzz');
   await expect(page.getByText("'없는검색어zzz'에 대한 검색 결과가 없습니다.")).toBeVisible();
   await page.getByLabel('족보집 통합 검색').fill('JWT');
-  await results.getByRole('link').first().click();
+  await results.getByRole('link').filter({ hasText: '[SAMPLE] Java' }).first().click();
   await expect(page).toHaveURL(/#\/book\/sample-spring\?s=s2/);
   await expect(reader(page).getByRole('heading', { name: 'JWT 인증 흐름' })).toBeInViewport();
 });
@@ -97,20 +116,20 @@ test('E2E-07/08/09 오프라인 저장 → 비행기 모드에서 앱 셸·저�
   await page.reload(); // let the SW control the page
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
-  const c = card(page, '프론트엔드');
+  const c = card(page, '[SAMPLE] 프론트엔드');
   await c.getByRole('button', { name: '오프라인 저장' }).click();
   await expect(c.getByTestId('offline-saved')).toBeVisible();
   await expect(page.getByText('4개 파일 확인')).toBeVisible();
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByTestId('book-card')).toHaveCount(3);
+  await expect(page.getByTestId('book-card')).toHaveCount(catalog.books.length);
   await expect(page.getByText('오프라인', { exact: true })).toBeVisible();
 
   await page.getByLabel('족보집 통합 검색').fill('트랜잭션');
   await expect(page.getByTestId('search-results')).toContainText('트랜잭션');
 
-  await card(page, '프론트엔드').getByRole('link').click();
+  await card(page, '[SAMPLE] 프론트엔드').getByRole('link').click();
   const f = reader(page);
   await expect(f.locator('.banner')).toHaveCSS('background-color', 'rgb(255, 243, 205)');
   await f.getByRole('button', { name: '리페인트' }).click();
@@ -128,8 +147,8 @@ test('E2E-07/08/09 오프라인 저장 → 비행기 모드에서 앱 셸·저�
   await expect(page.getByRole('heading', { name: '오프라인 상태입니다' })).toBeVisible();
 
   await page.goto('/#/');
-  await card(page, '프론트엔드').getByRole('button', { name: /삭제/ }).click();
-  await expect(card(page, '프론트엔드').getByTestId('offline-saved')).toHaveCount(0);
+  await card(page, '[SAMPLE] 프론트엔드').getByRole('button', { name: /삭제/ }).click();
+  await expect(card(page, '[SAMPLE] 프론트엔드').getByTestId('offline-saved')).toHaveCount(0);
   await context.setOffline(false);
 });
 
@@ -138,7 +157,7 @@ test.describe('다운로드 실패 처리', () => {
   test('누락 자산이 있으면 저장 완료로 표시하지 않음', async ({ page }) => {
     await page.route('**/books/sample-frontend/script.js', (r) => r.fulfill({ status: 404 }));
     await page.goto('/');
-    const c = card(page, '프론트엔드');
+    const c = card(page, '[SAMPLE] 프론트엔드');
     await c.getByRole('button', { name: '오프라인 저장' }).click();
     await expect(c.getByText(/일부 저장 3\/4/)).toBeVisible();
     await expect(c.getByText(/script\.js \(404\)/)).toBeVisible();

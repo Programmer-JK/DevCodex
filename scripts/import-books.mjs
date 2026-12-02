@@ -207,16 +207,15 @@ function main() {
     const a = analyzeHtml(html, { bookId: id, entryUrl, fallbackTitle });
     report.titleFromFilename = a.title === fallbackTitle;
 
-    if (!meta[id]) {
-      meta[id] = {
+    // Samples never get written to books.meta.json (it is the user's file).
+    const m = meta[id] ?? {
         title: a.title,
         category: guessCategory(a.title + ' ' + c.name),
         description: c.sample ? '기능 검증용 샘플 문서 (실제 족보집 아님)' : '',
         tags: c.sample ? ['sample'] : [],
         trusted: true,
       };
-    }
-    const m = meta[id];
+    if (!meta[id] && !c.sample) meta[id] = m;
     books.push({
       id, title: m.title || a.title, description: m.description || undefined, category: m.category || 'other',
       tags: m.tags || [], sample: c.sample, trusted: m.trusted !== false, entryUrl,
