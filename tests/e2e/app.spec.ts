@@ -45,9 +45,9 @@ test('E2E-03b 인라인 스크립트 단일 파일 책의 버튼', async ({ page
   expect(await f.locator('img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('실제 문서: tanine-interview-v4 원본 버튼·검색·체크 저장', async ({ page }) => {
-  test.skip(!catalog.books.some((b) => b.id === 'tanine-interview-v4'), 'incoming/tanine_interview_v4.html 없음');
-  await page.goto('/#/book/tanine-interview-v4');
+test('실제 문서: tanine-interview-v6 원본 버튼·검색·체크 저장', async ({ page }) => {
+  test.skip(!catalog.books.some((b) => b.id === 'tanine-interview-v6'), 'incoming/tanine_interview_v6.html 없음');
+  await page.goto('/#/book/tanine-interview-v6');
   const f = reader(page);
   await f.getByRole('button', { name: '모두 열기' }).click();
   expect(await f.locator('details').evaluateAll((ds) => ds.every((d) => (d as HTMLDetailsElement).open))).toBe(true);

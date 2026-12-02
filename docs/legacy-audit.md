@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | frontend-basic | `incoming/Frontend_Basic.html` | 1 | 없음 | 없음 | 없음 | 없음 | 있음 | - | 있음 | - |
 | java-spring | `incoming/Java_Spring.html` | 1 | 없음 | 있음 | 없음 | file:///.../lab.html</code>로 | 있음 | - | 있음 | - |
-| tanine-interview-v4 | `incoming/tanine_interview_v4.html` | 1 | 없음 | 있음 | 없음 | 없음 | 있음 | - | 없음 | - |
+| tanine-interview-v6 | `incoming/tanine_interview_v6.html` | 1 | 없음 | 있음 | 없음 | 없음 | 있음 | - | 없음 | - |
 | book-bfbeea11 | `incoming/면접 준비.html` | 1 | 없음 | 없음 | 없음 | 없음 | 있음 | - | 있음 | - |
 
 ## 처리 지침
